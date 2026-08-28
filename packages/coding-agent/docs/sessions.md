@@ -45,6 +45,8 @@ Pi stores entries as a tree, so returning to an earlier point does not erase the
 
 In `/tree`, select a user message to put its text back in the editor. Edit and submit it to create another branch. Selecting an assistant response or another entry continues after that entry with an empty editor.
 
+To inspect an entry without switching branches, highlight it in `/tree` and press `Ctrl+G`. The external editor opens a copy. Saving it changes neither the session nor your draft.
+
 When you leave a branch, Pi can summarize it and attach that summary to the branch you enter. This preserves relevant work from the abandoned path without including every message from it.
 
 For the persisted tree and entry types, see [Session Format](session-format.md).

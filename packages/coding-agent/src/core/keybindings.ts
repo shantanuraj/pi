@@ -61,6 +61,10 @@ const APP_KEYBINDINGS = {
 		defaultKeys: "ctrl+g",
 		description: "Open external editor",
 	},
+	"app.editor.externalAssistant": {
+		defaultKeys: "ctrl+shift+g",
+		description: "Open last assistant message in external editor",
+	},
 	"app.message.copy": {
 		defaultKeys: "ctrl+x",
 		description: "Copy selection or last assistant message",
@@ -96,6 +100,10 @@ const APP_KEYBINDINGS = {
 	"app.tree.toggleLabelTimestamp": {
 		defaultKeys: "shift+t",
 		description: "Toggle tree label timestamps",
+	},
+	"app.tree.openExternal": {
+		defaultKeys: "ctrl+g",
+		description: "Open selected tree entry in external editor",
 	},
 	"app.session.togglePath": {
 		defaultKeys: "ctrl+p",

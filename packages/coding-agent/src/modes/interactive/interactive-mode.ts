@@ -206,6 +206,7 @@ import { refreshModelCatalogs } from "./model-catalog-refresh.ts";
 import { getModelSearchPenalty, getModelSearchText } from "./model-search.ts";
 import { ProgramResumeReporter } from "./program-resume-reporter.ts";
 import { type BlockedStatus, dialogBlockedStatus, ProgramStatusReporter } from "./program-status-reporter.ts";
+import { type MessageEditorRequest, prepareAssistantEdit, prepareTreePreview } from "./session-message-editor.ts";
 import { shareSession } from "./session-share.ts";
 import {
 	getAvailableThemes,
@@ -1212,6 +1213,7 @@ export class InteractiveMode {
 					hint("app.tools.expand", "to expand tools"),
 					hint("app.thinking.toggle", "to expand thinking"),
 					hint("app.editor.external", "for external editor"),
+					hint("app.editor.externalAssistant", "to edit last response"),
 					rawKeyHint("/", "for commands"),
 					rawKeyHint("!", "to run bash"),
 					rawKeyHint("!!", "to run bash (no context)"),
@@ -3404,6 +3406,12 @@ export class InteractiveMode {
 		this.defaultEditor.onAction("app.tools.expand", () => this.toggleToolOutputExpansion());
 		this.defaultEditor.onAction("app.thinking.toggle", () => this.toggleThinkingBlockVisibility());
 		this.defaultEditor.onAction("app.editor.external", () => void this.handleOpenExternalEditor());
+		this.defaultEditor.onAction("app.editor.externalAssistant", () => {
+			const request = prepareAssistantEdit(this.session.messages, this.streamingMessage, {
+				includeThinking: !this.hideThinkingBlock,
+			});
+			void this.handleOpenExternalEditor(request);
+		});
 		this.defaultEditor.onAction(
 			"app.message.copy",
 			() => void this.handleCopyCommand({ flashConfirmation: true, preferSelection: true }),
@@ -4999,7 +5007,11 @@ export class InteractiveMode {
 		this.showStatus(`Thinking blocks: ${this.hideThinkingBlock ? "hidden" : "visible"}`);
 	}
 
-	private async handleOpenExternalEditor(): Promise<void> {
+	private async handleOpenExternalEditor(request?: MessageEditorRequest): Promise<void> {
+		if (request?.kind === "unavailable") {
+			this.showStatus(request.message);
+			return;
+		}
 		const editorCmd = this.settingsManager.getExternalEditorCommand();
 		const content = this.editor.getExpandedText?.() ?? this.editor.getText();
 		try {
@@ -5008,10 +5020,10 @@ export class InteractiveMode {
 			stopForExternalEditor(this.ui);
 			const result = await editInExternalEditor({
 				command: editorCmd,
-				content,
+				content: request?.text ?? content,
 			});
 			if (result.status === "complete") {
-				this.editor.setText(result.content);
+				if (request?.kind !== "preview") this.editor.setText(result.content);
 			} else {
 				this.showStatus(result.message);
 			}
@@ -6116,6 +6128,10 @@ export class InteractiveMode {
 				initialSelectedId,
 				initialFilterMode,
 			);
+			selector.onOpenExternal = (entryId) => {
+				const entry = this.sessionManager.getEntry(entryId);
+				void this.handleOpenExternalEditor(prepareTreePreview(entry, { includeThinking: !this.hideThinkingBlock }));
+			};
 			selector.onCopy = async (text) => {
 				if (!text) {
 					this.showError("Selected entry has no text to copy");
@@ -7314,6 +7330,7 @@ export class InteractiveMode {
 		const expandTools = this.getAppKeyDisplay("app.tools.expand");
 		const toggleThinking = this.getAppKeyDisplay("app.thinking.toggle");
 		const externalEditor = this.getAppKeyDisplay("app.editor.external");
+		const externalAssistant = this.getAppKeyDisplay("app.editor.externalAssistant");
 		const cycleModelBackward = this.getAppKeyDisplay("app.model.cycleBackward");
 		const copyMessage = this.getAppKeyDisplay("app.message.copy");
 		const followUp = this.getAppKeyDisplay("app.message.followUp");
@@ -7360,6 +7377,7 @@ export class InteractiveMode {
 | \`${expandTools}\` | Toggle tool output expansion |
 | \`${toggleThinking}\` | Toggle thinking block visibility |
 | \`${externalEditor}\` | Edit message in external editor |
+| \`${externalAssistant}\` | Edit last assistant message into current input |
 | \`${copyMessage}\` | Copy selection or last assistant message |
 | \`${followUp}\` | Queue follow-up message |
 | \`${dequeue}\` | Restore queued messages |

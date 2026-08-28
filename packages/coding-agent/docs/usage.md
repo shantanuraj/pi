@@ -12,6 +12,8 @@ The transcript shows your prompts, Pi's responses, tool calls, results, and erro
 
 Type a request and press `Enter` to send it. Use `Shift+Enter` to add a line, or press `Ctrl+G` to work on a longer prompt in your configured external editor.
 
+Press `Ctrl+Shift+G` to edit the last assistant response in the external editor. Saving and closing the editor replaces your draft without sending it.
+
 To include files or images:
 
 - Type `@` to search for a file and insert its path into your prompt. The `@` only opens the search: selected files and folders are inserted as plain paths, and the search continues inside a selected folder.
@@ -62,6 +64,8 @@ Pi saves sessions automatically unless session persistence is disabled.
 - `/session` shows its file, ID, message count, token usage, and cost.
 
 Use `/tree`, `/fork`, or `/clone` when you want to explore another approach without losing existing work. Use `/compact` to reduce the conversation history sent to the model. See [Sessions and Context](sessions.md) for these workflows.
+
+In `/tree`, press `Ctrl+G` to open a copy of the selected entry in the external editor. Edits leave the session and your draft unchanged.
 
 After leaving Pi, run `pi --continue` from the same folder to resume its most recent session.
 

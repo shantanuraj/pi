@@ -247,6 +247,10 @@
       "$ref": "#/$defs/KeybindingValue",
       "description": "Open external editor"
     },
+    "app.editor.externalAssistant": {
+      "$ref": "#/$defs/KeybindingValue",
+      "description": "Open last assistant message in external editor"
+    },
     "app.message.copy": {
       "$ref": "#/$defs/KeybindingValue",
       "description": "Copy selection or last assistant message"
@@ -294,6 +298,10 @@
     "app.tree.toggleLabelTimestamp": {
       "$ref": "#/$defs/KeybindingValue",
       "description": "Toggle tree label timestamps"
+    },
+    "app.tree.openExternal": {
+      "$ref": "#/$defs/KeybindingValue",
+      "description": "Open selected tree entry in external editor"
     },
     "app.session.togglePath": {
       "$ref": "#/$defs/KeybindingValue",
